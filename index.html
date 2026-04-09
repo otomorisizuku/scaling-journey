@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>桜花賞 2026 AI FULL ANALYSIS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700;900&display=swap');
+        body { font-family: 'Noto Sans JP', sans-serif; background-color: #1a0f14; color: #f8fafc; margin: 0; overflow-x: hidden; }
+        .stadium-hero { background: radial-gradient(circle at 50% 120%, #9d174d 0%, #1a0f14 80%); }
+        .hero-title { font-size: clamp(2.5rem, 8vw, 6rem); font-weight: 900; color: #fbcfe8; letter-spacing: -0.02em; line-height: 1.2; text-shadow: 0 0 25px rgba(244, 114, 182, 0.6); }
+        .turf-surface { transition: background-color 0.8s ease; background-image: repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(0,0,0,0.12) 40px, rgba(0,0,0,0.12) 80px); position: relative; min-height: 400px; }
+        .turf-firm { background-color: #166534; }     
+        .turf-good { background-color: #14532d; }     
+        .turf-yielding { background-color: #064e3b; } 
+        .turf-soft { background-color: #022c22; }     
+        .horse-unit { transition: left 2.5s cubic-bezier(0.2, 0, 0.2, 1), top 2.5s cubic-bezier(0.2, 0, 0.2, 1); position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: 900; border: 2px solid; cursor: pointer; z-index: 30; width: 24px; height: 24px; font-size: 10px; transform: translateX(-50%); }
+        .cyber-panel { background: rgba(26, 15, 20, 0.85); border: 1px solid rgba(244, 114, 182, 0.25); backdrop-filter: blur(12px); }
+        select option { background-color: #1a0f14 !important; color: white !important; }
+        .glow-text { text-shadow: 0 0 10px rgba(244, 114, 182, 0.8); }
+        .animate-fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <div id="intro-layer" class="fixed inset-0 z-[100] flex flex-col items-center justify-center stadium-hero transition-all duration-1000">
+        <div class="text-center px-6">
+            <h1 class="hero-title">桜花賞 2026</h1>
+            <p class="text-xl text-pink-300 mt-4 tracking-[0.3em] font-bold italic">AI FULL ANALYSIS</p>
+            <button id="start-app-btn" class="mt-12 px-12 py-5 bg-gradient-to-r from-pink-500 to-rose-400 hover:from-pink-400 hover:to-rose-300 text-white font-black text-2xl skew-x-[-12deg] transition-all shadow-[0_0_35px_rgba(244,114,182,0.5)]">
+                <span class="inline-block skew-x-[12deg]">分析を開始する</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="main-layer" class="hidden opacity-0 flex-1 flex flex-col p-4 max-w-[1400px] mx-auto w-full transition-opacity duration-1000">
+        <header class="flex flex-col lg:flex-row justify-between items-center mb-6 gap-4 border-b border-pink-900/30 pb-4">
+            <div class="flex items-center gap-4">
+                <div class="bg-pink-600 p-2 rounded-lg rotate-3 shadow-[0_0_15px_rgba(219,39,119,0.5)]">
+                    <i class="fas fa-microchip text-2xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-black text-white tracking-tighter">桜花賞 <span class="text-pink-400 italic">2026</span></h1>
+                    <p class="text-[10px] text-pink-400 font-bold tracking-widest uppercase">Predictive AI Simulator</p>
+                </div>
+            </div>
+            <div class="flex gap-4 w-full lg:w-auto">
+                <div class="cyber-panel px-4 py-2 rounded-lg flex-1">
+                    <label class="text-[10px] text-pink-400 font-bold block mb-1">出走馬</label>
+                    <select id="horse-selector" class="w-full bg-transparent text-white text-sm outline-none font-bold border-none">
+                        <option value="">分析個体を選択</option>
+                    </select>
+                </div>
+                <div class="cyber-panel px-4 py-2 rounded-lg flex-1">
+                    <label class="text-[10px] text-yellow-500 font-bold block mb-1">馬場コンディション</label>
+                    <select id="track-condition" class="w-full bg-transparent text-white text-sm outline-none font-bold border-none">
+                        <option value="firm">良 (Firm)</option>
+                        <option value="good">稍重 (Good)</option>
+                        <option value="yielding">重 (Yielding)</option>
+                        <option value="soft">不良 (Soft)</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-grow">
+            <div class="lg:col-span-4 flex flex-col gap-4">
+                <div class="cyber-panel rounded-xl p-5 border-t-4 border-pink-500 flex-grow relative overflow-hidden">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-robot text-pink-400 text-xs"></i>
+                            <h3 class="text-pink-400 font-black text-sm glow-text">AI 特化解析レポート</h3>
+                        </div>
+                        <div id="ai-loading" class="hidden animate-spin h-4 w-4 border-2 border-pink-400 border-t-transparent rounded-full"></div>
+                    </div>
+                    <div id="analysis-content" class="text-sm text-gray-200 leading-relaxed overflow-y-auto max-h-[420px] pr-2">
+                        <p class="text-center py-20 text-gray-500 italic text-xs">出走馬を選択してAI解析を実行してください</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="cyber-panel rounded-xl p-4 border-l-4 border-yellow-500">
+                        <h4 class="text-[10px] text-yellow-500 font-bold mb-2 uppercase">AI総合スコア</h4>
+                        <div id="score-display" class="text-xl font-black text-white">--</div>
+                    </div>
+                    <div class="cyber-panel rounded-xl p-4 border-l-4 border-pink-500">
+                        <h4 class="text-[10px] text-pink-400 font-bold mb-2 uppercase">勝率 / 複勝率</h4>
+                        <div id="rate-display" class="text-[11px] text-gray-400 font-bold leading-tight">--</div>
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button id="copy-btn" class="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-[10px] font-bold rounded-lg transition-all">
+                        <i class="fas fa-copy mr-1"></i> 解析結果をコピー
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-8 flex flex-col gap-4">
+                <div class="bg-slate-900/50 p-2 rounded-xl flex gap-1">
+                    <button class="phase-btn flex-1 py-3 text-xs font-black rounded-lg transition-all bg-pink-500 text-white" data-phase="gate">ゲートイン</button>
+                    <button class="phase-btn flex-1 py-3 text-xs font-black rounded-lg transition-all bg-slate-800 text-gray-400" data-phase="start">スタート</button>
+                    <button class="phase-btn flex-1 py-3 text-xs font-black rounded-lg transition-all bg-slate-800 text-gray-400" data-phase="goal">最後の直線</button>
+                </div>
+                <div class="relative flex-grow min-h-[480px] rounded-xl overflow-hidden border border-pink-900/50 bg-slate-950/50">
+                    <div id="visual-track" class="absolute inset-0 turf-surface turf-firm">
+                        <div class="absolute right-[15%] top-0 bottom-0 w-2 bg-white/40 z-10 shadow-[0_0_20px_rgba(255,255,255,0.3)]"></div>
+                        <div id="track-field" class="absolute inset-0 py-8"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const horseSpecifics = {
+            1: {
+                ability: "父サートゥルナーリア譲りの爆発的な瞬発力が最大の武器。最内枠を活かしてロスなく中団のインで脚を溜める展開が理想的です。直線の短い加速で他馬を置き去りにする、キレ味鋭い末脚は世代トップクラス。",
+                trend: "SS系。冬場の休養を経て馬体が大幅に成長。阪神の急坂を力強くこなすパワーが備わりました。血統背景から良馬場での時計勝負に非常に強く、高速決着になればなるほど、この馬のスピード性能が際立ちます。",
+                eval: "インでどれだけ我慢できるかが勝負の分かれ目。直線の捌き一つで、先行する上位陣をまとめて飲み込むシーンが十分に想像できます。一瞬の隙を突く機動力があり、展開が向けば突き抜ける可能性も秘めています。",
+            },
+            2: {
+                ability: "父ドレフォン産駒らしい前向きなスピードと勝負根性が持ち味。フィリーズレビューで見せた粘り腰は本番でも大きな脅威となります。スタートから好位置を確保できる先行力があり、安定した立ち回りが可能です。",
+                trend: "非SS系。短距離志向が強い血統構成ですが、464kgの充実した馬体でマイルも守備範囲内。馬場が渋ってもこなせるタフさを持っており、稍重程度のコンディションなら他馬が苦しむ中で相対的な浮上が期待できます。",
+                eval: "積極策から粘り込みを図る展開を想定。先行激化をうまく避け、自分のリズムで運べれば掲示板以上の期待も十分です。持久力勝負になれば持ち前のしぶとさが活き、粘り強く最後まで上位を争う姿が見られるはず。",
+            },
+            3: {
+                ability: "父サートゥルナーリア産駒。アネモネSで中山の急坂を力強く制した勝負根性と先行力が最大の武器です。他馬に競りかけられても動じない精神的な強さがあり、タフな展開において真価を発揮するタイプと言えます。",
+                trend: "ミスプロ系。460kgの理想的な馬格を維持し、フィジカル面は完成に近い状態。タフな中山から阪神への舞台替わりも、スピードの持続力が問われる今の阪神なら、この馬のパワー構成にはむしろプラスに働く。 ",
+                eval: "好位追走から早め先頭に立つ王道の競馬が理想。アネモネ組の低評価を覆すだけの地力と勢いを感じさせます。直線の坂で他馬が鈍る中、最後まで脚を伸ばし続けることができれば、大金星を挙げるチャンスもあります。",
+            },
+            4: {
+                ability: "父ポエティックフレア産駒。チューリップ賞で見せた一瞬の加速力は非凡で、軽快なフットワークが特徴です。溜めれば溜めるだけ切れる脚を使えるため、後方で死んだふりをして直線の爆発力に賭ける戦術が有効。",
+                trend: "非SS系。430kgと小柄ですが、欧州のタフな血が混じり非常に粘り強い。良馬場での純粋なスピード勝負よりは、少し時計のかかる稍重馬場が理想的。雨が残るコンディションになれば、血統の重厚さが活きてきます。",
+                eval: "軽量を活かした立ち回りで活路を見出す。展開の助けは必要ですが、前がかりの激しい流れになれば漁夫の利を得て浮上するでしょう。直線の坂を軽快に駆け上がり、ゴール手前で強襲するシーンが期待されます。",
+            },
+            5: {
+                ability: "父ロードカナロア産駒。500kgを超える雄大な馬格から繰り出される力強い推進力は、世代屈指のレベル。一歩一歩が大きく、長く良い脚を使い続けることができるため、阪神外回りの長い直線は絶好の舞台です。",
+                trend: "非SS系。大型馬特有の叩き良化型で、前走からの上積みは計り知れません。パワーの要る馬場状態は歓迎で、他馬が苦戦するようなタフな状況下でこそ、その絶対的なフィジカル能力が最大の武器として機能します。",
+                eval: "自慢のパワーで急坂をねじ伏せる。他馬を圧倒する身体能力を武器に、力で全てを解決する競馬に期待。外から一気に捲り上げる豪快な競馬で、2歳女王の牙城を崩しにかかる姿はこのレースのハイライトになります。",
+            },
+            6: {
+                ability: "父ファインニードル産駒。短距離で培った圧倒的なダッシュ力があり、何が何でもハナを奪うか、番手で運ぶスピードに長けています。前半から主導権を握り、自分のペースに持ち込むことができれば非常に厄介。",
+                trend: "非SS系。460kgとバランスの良い体躯。マイルへの距離延長が最大の課題ですが、今の阪神の馬場なら粘りも増します。血統的には1200m寄りですが、母系のスタミナがどこまでマイル戦で持続するかが鍵です。",
+                eval: "どこまでマイペースを貫き、逃げ粘れるか。前半をリラックスして運べれば、直線の坂でもう一伸びするシーンも十分にあり得ます。逃げ馬不在の展開になれば、一人旅でそのまま押し切る波乱演出も警戒が必要です。",
+            },
+            7: {
+                ability: "父エピファネイア産駒。阪神マイルと非常に相性の良い血統背景を持ち、中団から長く良い脚を使うタイプ。安定感があり、どのような展開でも崩れずに自分の能力を出し切れる堅実さがこの馬の大きな武器です。",
+                trend: "非SS系。432kgと絞れた馬体で仕上がりは万全。名手とのコンビで勝負気配は最高潮に達しており、大舞台での一変を十分に予感させます。エピファネイア産駒特有の成長力が、この本番の舞台で開花する可能性高。",
+                eval: "鞍上の手綱捌きに全てを託す。ロスなく立ち回り、直線で自慢の爆発力を引き出せるか。中団待機から一気の加速で先頭を捉えるシーンは、血統的な適性からも十分に現実味を帯びており、好勝負は間違いありません。",
+            },
+            8: {
+                ability: "父モーリス産駒。持久力とタフネスに優れたタイプで、厳しい流れになればなるほど強みを発揮します。スピードの絶対値では劣るものの、最後の1ハロンで他馬が止まるような消耗戦において、真価を見せます。",
+                trend: "非SS系。496kgの巨漢で、パワーとスタミナのバランスが極めて優秀。阪神の急坂も全く苦にしない力強い走りが魅力で、馬場が荒れて力の要る状態になれば、モーリス産駒の地力が100%発揮される構成です。",
+                eval: "先行集団でしぶとく食い下がる競馬を。持久力勝負に持ち込み、後続の瞬発力タイプを封じ込める展開が勝利への近道です。坂を登りきってからの二枚腰で、人気馬たちを競り落とす泥臭い勝利の形が見えてきます。",
+            },
+            9: {
+                ability: "父ロードカナロア産駒。回転の速いピッチ走法が特徴的で、小回りコースや機動力が問われる展開に強い。アネモネSで見せた絶妙な立ち回りの巧さを、より広い阪神コースでも再現できるかがポイントです。",
+                trend: "非SS系。420kgとかなり小柄なため、良馬場でのスピード勝負が最も輝く条件。斤量差のないG1では底力が試されますが、父譲りのマイル適性は本物であり、内枠から無駄のない競馬をすればチャンスはあります。",
+                eval: "内枠から経済コースを突き、最短距離でゴールを目指す。体格差を補う圧倒的な機動力で、一瞬の隙を突いて上位へ食い込む作戦です。混戦になればなるほど、この馬の器用さが大きなアドバンテージとなります。",
+            },
+            10: {
+                ability: "父ダノンプレミアム産駒。チューリップ賞2着の実績はフロックではありません。王道の先行策から抜け出す競馬が完成されており、早い段階で自分の形に持ち込めるレースセンスの高さが、この馬の武器です。",
+                trend: "非SS系。484kgの完成された馬体を誇り、父譲りのマイル適性は非常に高い。阪神コースへの適性も既に証明済みで、仕上がり面でも不安なし。本番に向けて盤石の体制を整えており、データ上の隙も見当たりません。",
+                eval: "安定感は世代トップクラス。崩れるシーンが想像しにくく、ここも中心視できる確かな根拠が揃っています。大崩れしない走りで、確実に掲示板を確保しつつ、優勝争いに加わるだけのポテンシャルを持っています。",
+            },
+            11: {
+                ability: "父ロードカナロア産駒。クイーンCでの圧倒的なスピード性能は秀逸でした。瞬発力勝負になれば、他の有力馬と比較しても引けを取らない切れ味を誇ります。溜めが効く展開なら、最後の一押しが非常に強力です。",
+                trend: "非SS系。428kgと軽量ながら、バネのような瞬発力を持つ。カナロア産駒らしい加速力が武器で、良馬場ならさらにその鋭さが増します。スピードを維持したまま直線の坂を駆け上がる、しなやかな走りが魅力です。",
+                eval: "中団でじっくり脚を温存し、大外から一気に突き抜ける競馬が理想。直線の短い加速でどこまで差を詰められるか。展開がハマれば、前を一掃するような豪快な末脚で、波乱を演出する主役になる可能性大です。",
+            },
+            12: {
+                ability: "父リアルインパクト産駒。スピードの持続力に優れ、自分の形になれば非常に粘り強い走りを見せます。格下評価を覆してきた挑戦者としての勢いがあり、ここ一番での勝負強さを感じさせる個体です。 ",
+                trend: "SS系。440kgの標準的な体型。父のスピード能力を色濃く受け継いでおり、マイル適性は非常に高い。阪神の軽い芝を好む傾向があり、馬場が乾けば乾くほど、この馬の持つ高速適性が大きな強みとして浮上します。",
+                eval: "強敵相手にどこまで自分のスピードが通用するか。序盤で好位置をスムーズに確保し、流れに乗ることができれば面白い存在です。人気薄ながら、持ち前の粘り腰で上位を脅かすシーンを期待させます。",
+            },
+            13: {
+                ability: "父シルバーステート産駒。卓越したスピードを誇り、逃げ・先行の形を構築すれば驚異的な強さを見せます。一度加速すると止まらないしぶとさがあり、後続に脚を使わせるような厳しいラップを刻むことが可能。",
+                trend: "SS系。450kg。気性の激しさがマイル戦ではむしろプラスに働く可能性を秘めています。前走以上の仕上げで本番へ挑む勝負気配があり、シルバーステート産駒特有の「一撃」の魅力を十分に感じさせる構成です。",
+                eval: "単騎で逃げられるかどうかが運命の別れ道。展開の鍵を握る重要な存在であり、前半のペースをうまくコントロールできれば、直線の坂を乗り越えての押し切り勝ちも。波乱の使者として最も注視すべき一頭です。",
+            },
+            14: {
+                ability: "父キズナ産駒。クイーンCを制した世代屈指の実力馬で、500kgを超える雄大な馬体から放たれる末脚は強烈無比。パワーを必要とする阪神の急坂も、この馬の圧倒的なフィジカルなら苦にせず駆け上がれます。",
+                trend: "SS系。ルメール騎手へのスイッチは、陣営の最大級の勝負気配の現れ。大型牝馬の好走傾向に合致する最強のデータを持ち、仕上がりも完璧。キズナ産駒らしい根性とパワーが、G1の舞台で爆発する準備は万端です。",
+                eval: "勝利に最も近い一角。パワーとキレを高次元で両立しており、外からねじ伏せるような横綱相撲が期待されます。多少の展開の不利も力で跳ね返せるだけの底力があり、王道の競馬で戴冠を狙う最有力候補です。",
+            },
+            15: {
+                ability: "父ドレフォン産駒。2歳女王としての威厳を誇ります。先行・差しの自在性があり、隙のない完成度は世代随一。どのようなレース展開にも柔軟に対応できるクレバーな走りが、最大の防御であり攻撃でもあります。",
+                trend: "非SS系。478kgの理想的な馬体。阪神JFからの直行ローテは、近年のトレンドである勝ちパターンに完全に合致。調整も順調そのもので、地力は間違いなくNo.1。実績・体格・適性すべてが揃った王者です。",
+                eval: "二冠に向けて視界は非常に良好。目標にされる立場ながら、それを跳ね返すだけの地力を持っています。直線で抜け出すタイミングさえ間違えなければ、女王としての格の違いを見せつける圧倒的な勝利が期待されます。",
+            },
+            16: {
+                ability: "父リアルスティール産駒。小柄ながら全身を使った躍動感あふれるフォームで、直線での伸び脚には目を見張るものがあります。混戦を割って出てくる勝負根性があり、タフな流れほど良さが出るタイプです。 ",
+                trend: "SS系。420kgと小柄ですが、外枠に入ったことで他馬に被されずにスムーズに走れるのは大きなプラス材料。溜めれば強烈な決め手を発揮する血統背景があり、一発の魅力はメンバー中でも上位の存在です。",
+                eval: "展開次第で大外からの強襲が非常に怖い一頭。勝負師・池添騎手のエスコートにより、最短距離ではなく、馬の伸びる進路を完璧に突くはず。人気薄の立場から、一気に主役の座を奪う波乱の演出に期待がかかります。",
+            },
+            17: {
+                ability: "父キタサンブラック産駒。豊富な心肺機能を活かした持続力が最大の武器。スタミナ面では他を圧倒しており、距離が伸びても問題ない持久力を持っています。消耗戦に持ち込むことで、この馬の真価が発揮されます。",
+                trend: "SS系。462kg。キタサン産駒特有の成長力があり、タフな展開は大歓迎。阪神の坂を苦にしないスタミナと根性は、父譲りのもの。時計のかかる馬場になれば、持ち前のタフさが他馬との決定的な差になります。",
+                eval: "外枠から先行し、しぶとさを最大限に活かす競馬を。直線で他馬の脚が止まる中、一頭だけバテない強みを活かして粘り込む激走を狙います。スタミナ勝負に持ち込めば、番狂わせを起こすだけの力は十分にあります。",
+            },
+            18: {
+                ability: "父パドトロワ産駒。大外枠ながら高い機動力を持ち、瞬時に加速できる反応の良さが武器。470kgの恵まれた体格を活かして力強く加速する姿は印象的で、外目から被せられずに走れる展開が最も合っています。",
+                trend: "SS系。揉まれない外枠は、このタイプの大型馬にとって理想的な条件。血統的な爆発力を秘めており、人気以上の実力を持っています。近走の成績以上に、本番の舞台で一変するだけのデータ的裏付けがあります。",
+                eval: "無欲の追い込みがハマれば非常に怖い。大外から一気に先行集団へ取り付き、そこから粘り切る強気の競馬も可能です。波乱を巻き起こす準備は整っており、人気を裏切る激走を期待させる不気味な存在と言えます。",
+            }
+        };
+
+        const horseDataRaw = [
+            { no: 1, name: "フェスティバルヒル", weight: 450, prev: "ファンタジーS", style: "追込", jockey: "中堅", frame: "white", baseWin: 16.0, basePlace: 38.0, sire: "SS系" },
+            { no: 2, name: "サンアントワーヌ", weight: 464, prev: "フィリーズR", style: "差し", jockey: "中堅", frame: "white", baseWin: 3.5, basePlace: 12.0, sire: "非SS" },
+            { no: 3, name: "ディアダイヤモンド", weight: 460, prev: "アネモネS", style: "先行", jockey: "中堅", frame: "black", baseWin: 12.0, basePlace: 32.0, sire: "ミスプロ系" },
+            { no: 4, name: "エレガンスアスク", weight: 430, prev: "チューリップ賞", style: "先行", jockey: "中堅", frame: "black", baseWin: 4.0, basePlace: 15.0, sire: "非SS" },
+            { no: 5, name: "ギャラボーグ", weight: 500, prev: "クイーンC", style: "差し", jockey: "中堅", frame: "red", baseWin: 2.0, basePlace: 8.0, sire: "非SS" },
+            { no: 6, name: "アイニードユー", weight: 460, prev: "フィリーズR", style: "逃げ", jockey: "川田", frame: "red", baseWin: 18.5, basePlace: 42.0, sire: "非SS" },
+            { no: 7, name: "アランカール", weight: 432, prev: "チューリップ賞", style: "差し", jockey: "武豊", frame: "blue", baseWin: 11.5, basePlace: 32.0, sire: "非SS" },
+            { no: 8, name: "ロンギングセリーヌ", weight: 496, prev: "フラワーC", style: "先行", jockey: "中堅", frame: "blue", baseWin: 1.5, basePlace: 5.0, sire: "非SS" },
+            { no: 9, name: "ルールザウェイヴ", weight: 420, prev: "アネモネS", style: "先行", jockey: "中堅", frame: "yellow", baseWin: 0.9, basePlace: 3.0, sire: "非SS" },
+            { no: 10, name: "ナムラコスモス", weight: 484, prev: "チューリップ賞", style: "差し", jockey: "中堅", frame: "yellow", baseWin: 9.5, basePlace: 28.0, sire: "非SS" },
+            { no: 11, name: "ジッピーチューン", weight: 428, prev: "クイーンC", style: "差し", jockey: "中堅", frame: "green", baseWin: 3.5, basePlace: 12.0, sire: "非SS" },
+            { no: 12, name: "スウィートハピネス", weight: 440, prev: "自己条件", style: "差し", jockey: "中堅", frame: "green", baseWin: 1.5, basePlace: 5.0, sire: "SS系" },
+            { no: 13, name: "リリージョワ", weight: 450, prev: "紅梅S", style: "逃げ", jockey: "中堅", frame: "orange", baseWin: 6.5, basePlace: 19.5, sire: "SS系" },
+            { no: 14, name: "ドリームコア", weight: 502, prev: "クイーンC", style: "差し", jockey: "ルメール", frame: "orange", baseWin: 22.5, basePlace: 62.0, sire: "SS系" },
+            { no: 15, name: "スターアニス", weight: 478, prev: "阪神JF", style: "差し", jockey: "トップ", frame: "orange", baseWin: 25.0, basePlace: 68.0, sire: "非SS" },
+            { no: 16, name: "ショウナンカリス", weight: 420, prev: "フィリーズR", style: "差し", jockey: "池添", frame: "pink", baseWin: 3.0, basePlace: 10.0, sire: "SS系" },
+            { no: 17, name: "ブラックチャリス", weight: 462, prev: "フェアリーS", style: "先行", jockey: "中堅", frame: "pink", baseWin: 2.5, basePlace: 8.5, sire: "SS系" },
+            { no: 18, name: "プレセピオ", weight: 470, prev: "フィリーズR", style: "差し", jockey: "中堅", frame: "pink", baseWin: 12.5, basePlace: 35.0, sire: "SS系" }
+        ];
+
+        const frameColors = { white: "bg-gray-100 text-black border-gray-400", black: "bg-gray-900 text-white border-gray-600", red: "bg-red-600 text-white border-red-800", blue: "bg-blue-600 text-white border-blue-800", yellow: "bg-yellow-400 text-black border-yellow-600", green: "bg-green-600 text-white border-green-800", orange: "bg-orange-500 text-white border-orange-700", pink: "bg-pink-400 text-white border-pink-600" };
+        let processedData = [];
+        let horseElements = [];
+
+        function calculateRates(condition) {
+            const condFactor = { firm: 1.0, good: 0.95, yielding: 0.85, soft: 0.75 }[condition]; 
+            let usedScores = new Set();
+            const currentHorses = horseDataRaw.map(h => {
+                let score = 30; 
+                if (h.style === "差し") score += 20;
+                else if (h.style === "先行") score += 10;
+                if (h.sire === "SS系") score += 15;
+                if (h.sire === "ミスプロ系") score += 12;
+                if (h.weight >= 460 && h.weight <= 505) score += 18; 
+                const mainSteps = ["阪神JF", "チューリップ賞", "クイーンC", "フィリーズR", "アネモネS"];
+                if (mainSteps.includes(h.prev)) score += 15;
+                if (["川田", "ルメール", "武豊", "トップ"].includes(h.jockey)) score += 10;
+                
+                let baseScore = Math.round(score * condFactor);
+                let finalScore = baseScore + (h.baseWin % 1) + (h.no * 0.01);
+                let scoreStr = finalScore.toFixed(1);
+                while(usedScores.has(scoreStr)) {
+                    finalScore -= 0.1;
+                    scoreStr = finalScore.toFixed(1);
+                }
+                usedScores.add(scoreStr);
+                finalScore = parseFloat(scoreStr);
+
+                const adaptValue = finalScore / 90; 
+                const win = parseFloat((h.baseWin * adaptValue).toFixed(1));
+                const place = parseFloat((h.basePlace * adaptValue).toFixed(1));
+                return { ...h, currentScore: finalScore, currentWin: win, currentPlace: place };
+            });
+
+            const scoreSorted = [...currentHorses].sort((a, b) => b.currentScore - a.currentScore);
+            const winSorted = [...currentHorses].sort((a, b) => b.currentWin - a.currentWin);
+            const placeSorted = [...currentHorses].sort((a, b) => b.currentPlace - a.currentPlace);
+
+            processedData = currentHorses.map(h => ({
+                ...h,
+                scoreRank: scoreSorted.findIndex(x => x.no === h.no) + 1,
+                winRank: winSorted.findIndex(x => x.no === h.no) + 1,
+                placeRank: placeSorted.findIndex(x => x.no === h.no) + 1
+            }));
+        }
+
+        function analyzeHorse(no) {
+            const h = processedData.find(x => x.no == no);
+            const spec = horseSpecifics[no];
+            const total = processedData.length;
+            
+            document.getElementById('score-display').innerHTML = `${h.currentScore.toFixed(1)} <span class="text-[11px] text-pink-400 ml-1">(${h.scoreRank}位/${total}頭)</span>`;
+            document.getElementById('rate-display').innerHTML = `
+                <div class="flex justify-between items-center mb-1">
+                    <span>勝率:</span> 
+                    <span><b class="text-white">${h.currentWin}%</b> <small class="text-pink-400">(${h.winRank}位)</small></span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span>複勝率:</span> 
+                    <span><b class="text-white">${h.currentPlace}%</b> <small class="text-pink-400">(${h.placeRank}位)</small></span>
+                </div>
+            `;
+            
+            document.getElementById('ai-loading').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('analysis-content').innerHTML = `
+                    <div class="animate-fade-in space-y-4">
+                        <div class="p-2 bg-pink-900/20 rounded border-l-2 border-pink-500">
+                            <h5 class="text-[10px] text-pink-400 font-bold mb-1 uppercase tracking-wider">分析１：馬の能力と戦術武器</h5>
+                            <p class="leading-relaxed">${spec.ability}</p>
+                        </div>
+                        <div class="p-2 bg-slate-800/40 rounded border-l-2 border-blue-400">
+                            <h5 class="text-[10px] text-blue-400 font-bold mb-1 uppercase tracking-wider">分析２：血統背景と馬場適性</h5>
+                            <p class="leading-relaxed">${spec.trend}</p>
+                        </div>
+                        <div class="p-2 bg-yellow-900/20 rounded border-l-2 border-yellow-500">
+                            <h5 class="text-[10px] text-yellow-500 font-bold mb-1 uppercase tracking-wider">分析３：AI 総合シミュレーション</h5>
+                            <p class="leading-relaxed">${spec.eval}</p>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('ai-loading').classList.add('hidden');
+            }, 500);
+        }
+
+        function updatePositions(phase) {
+            horseElements.forEach(item => {
+                const h = processedData.find(d => d.no === item.data.no);
+                const rowStep = 90 / 18;
+                const y = (h.no - 1) * rowStep + 4;
+                let x = phase === 'gate' ? 6 : (phase === 'start' ? (15 + Math.random() * 10) : (45 + (18 - h.scoreRank) * 2.5 + Math.random() * 4));
+                if (x > 88) x = 88;
+                item.el.style.left = `${x}%`; 
+                item.el.style.top = `${y}%`;
+            });
+            document.querySelectorAll('.phase-btn').forEach(btn => {
+                const active = btn.dataset.phase === phase;
+                btn.className = `phase-btn flex-1 py-3 text-xs font-black rounded-lg transition-all ${active ? 'bg-pink-500 text-white shadow-lg shadow-pink-500/50' : 'bg-slate-800 text-gray-400'}`;
+            });
+        }
+
+        document.getElementById('start-app-btn').onclick = () => {
+            document.getElementById('intro-layer').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('intro-layer').classList.add('hidden');
+                document.getElementById('main-layer').classList.remove('hidden');
+                setTimeout(() => {
+                    document.getElementById('main-layer').style.opacity = '1';
+                    calculateRates('firm');
+                    const field = document.getElementById('track-field');
+                    const sel = document.getElementById('horse-selector');
+                    horseDataRaw.forEach(h => {
+                        const el = document.createElement('div');
+                        el.className = `horse-unit ${frameColors[h.frame]} shadow-xl`;
+                        el.textContent = h.no;
+                        el.onclick = () => { sel.value = h.no; analyzeHorse(h.no); };
+                        field.appendChild(el);
+                        horseElements.push({ el, data: h });
+                        const opt = document.createElement('option');
+                        opt.value = h.no; opt.textContent = `${h.no}. ${h.name}`;
+                        sel.appendChild(opt);
+                    });
+                    updatePositions('gate');
+                }, 100);
+            }, 1000);
+        };
+
+        document.getElementById('track-condition').onchange = (e) => {
+            document.getElementById('visual-track').className = `absolute inset-0 turf-surface turf-${e.target.value}`;
+            calculateRates(e.target.value);
+            updatePositions('gate');
+            if(document.getElementById('horse-selector').value) analyzeHorse(document.getElementById('horse-selector').value);
+        };
+
+        document.getElementById('horse-selector').onchange = (e) => { if(e.target.value) analyzeHorse(e.target.value); };
+        document.querySelectorAll('.phase-btn').forEach(btn => { btn.onclick = (e) => updatePositions(e.target.dataset.phase); });
+
+        document.getElementById('copy-btn').onclick = () => {
+            const horse = document.getElementById('horse-selector').options[document.getElementById('horse-selector').selectedIndex].text;
+            const content = document.getElementById('analysis-content').innerText;
+            if (!content || horse.includes('分析対象')) return;
+            const text = `【桜花賞 2026 AI分析: ${horse}】\n\n${content}\n\n#桜花賞 #AI競馬予想`;
+            navigator.clipboard.writeText(text).then(() => alert('解析結果をコピーしました！'));
+        };
+    </script>
+</body>
+</html>
